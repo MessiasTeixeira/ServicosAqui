@@ -44,14 +44,13 @@ import com.example.servicosaqui.viewmodels.AnuncioFormViewModel
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AnuncioFormScreen(
-    id: String?,
     onVoltar: () -> Unit,
     viewModel: AnuncioFormViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(id) {
-        if (id != null) viewModel.carregar(id)
+    LaunchedEffect(Unit) {
+        viewModel.carregar()
     }
 
     LaunchedEffect(estado.salvo) {
@@ -63,7 +62,7 @@ fun AnuncioFormScreen(
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
-                title = { Text(if (id == null) "Novo anúncio" else "Editar anúncio") },
+                title = { Text(if (estado.novo) "Novo anúncio" else "Editar anúncio") },
                 navigationIcon = {
                     IconButton(onClick = onVoltar) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
@@ -164,6 +163,22 @@ fun AnuncioFormScreen(
                 supportingText = if (CampoAnuncio.AREA_ATENDIDA in estado.camposInvalidos) {
                     { Text("Informe a área atendida") }
                 } else null
+            )
+
+            OutlinedTextField(
+                value = estado.whatsapp,
+                onValueChange = viewModel::alterarWhatsapp,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("WhatsApp com DDD") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                isError = estado.whatsappInvalido,
+                supportingText = {
+                    Text(
+                        if (estado.whatsappInvalido) "Informe DDD e número, só os dígitos"
+                        else "Só quem está logado vê esse número"
+                    )
+                }
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {

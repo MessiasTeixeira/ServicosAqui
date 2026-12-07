@@ -2,27 +2,20 @@ package com.example.servicosaqui.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,92 +35,92 @@ import com.example.servicosaqui.viewmodels.AnunciosViewModel
 
 @Composable
 fun AnunciosScreen(
-    onNovoClick: () -> Unit,
-    onAnuncioClick: (String) -> Unit,
+    onEntrarClick: () -> Unit,
+    onEditarClick: () -> Unit,
     viewModel: AnunciosViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
-    var anuncioParaExcluir by remember { mutableStateOf<Anuncio?>(null) }
+    var confirmarExclusao by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.carregar()
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        floatingActionButton = {
-            FloatingActionButton(onClick = onNovoClick) {
-                Icon(Icons.Filled.Add, contentDescription = "Novo anúncio")
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = "Meu anúncio",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        if (estado.carregando) {
+            CircularProgressIndicator()
+        } else if (estado.erro != null) {
+            Text(text = estado.erro.orEmpty(), color = MaterialTheme.colorScheme.error)
+            Button(onClick = { viewModel.carregar() }) {
+                Text("Tentar de novo")
             }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        } else if (!estado.logado) {
             Text(
-                text = "Anúncios",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 8.dp)
+                text = "Entre com uma conta de Prestador para anunciar seus serviços.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            if (estado.erro != null) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = estado.erro.orEmpty(),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    Button(onClick = { viewModel.carregar() }) {
-                        Text("Tentar de novo")
-                    }
-                }
+            Button(onClick = onEntrarClick) {
+                Text("Entrar")
             }
-
-            if (estado.carregando && estado.anuncios.isEmpty()) {
-                CircularProgressIndicator(modifier = Modifier.padding(20.dp))
-            } else if (estado.anuncios.isEmpty() && estado.erro == null) {
-                Text(
-                    text = "Nenhum anúncio ainda. Toque em + para criar o primeiro.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(20.dp)
+        } else if (!estado.prestador) {
+            Text(
+                text = "Sua conta é de Cliente. Só Prestadores publicam anúncios.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else if (estado.anuncio == null) {
+            Text(
+                text = "Você ainda não tem um anúncio. Crie o seu para aparecer no catálogo.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(onClick = onEditarClick) {
+                Text("Criar meu anúncio")
+            }
+        } else {
+            estado.anuncio?.let { anuncio ->
+                CartaoGerenciarAnuncio(
+                    anuncio = anuncio,
+                    onClick = onEditarClick,
+                    onAtivoChange = { viewModel.alternarAtivo() },
+                    onExcluirClick = { confirmarExclusao = true }
                 )
-            }
-
-            LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(estado.anuncios, key = { it.id }) { anuncio ->
-                    CartaoGerenciarAnuncio(
-                        anuncio = anuncio,
-                        onClick = { onAnuncioClick(anuncio.id) },
-                        onAtivoChange = { viewModel.alternarAtivo(anuncio) },
-                        onExcluirClick = { anuncioParaExcluir = anuncio }
-                    )
-                }
+                Text(
+                    text = "Toque no anúncio para editar.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 
-    anuncioParaExcluir?.let { anuncio ->
+    if (confirmarExclusao) {
         AlertDialog(
-            onDismissRequest = { anuncioParaExcluir = null },
+            onDismissRequest = { confirmarExclusao = false },
             title = { Text("Excluir anúncio") },
-            text = { Text("Excluir \"${anuncio.nome}\"? Essa ação não pode ser desfeita.") },
+            text = { Text("Excluir seu anúncio? Essa ação não pode ser desfeita.") },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.excluir(anuncio)
-                        anuncioParaExcluir = null
+                        viewModel.excluir()
+                        confirmarExclusao = false
                     }
                 ) {
                     Text("Excluir")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { anuncioParaExcluir = null }) {
+                TextButton(onClick = { confirmarExclusao = false }) {
                     Text("Cancelar")
                 }
             }

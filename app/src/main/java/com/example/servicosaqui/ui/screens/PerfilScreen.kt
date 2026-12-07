@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import org.koin.androidx.compose.koinViewModel
 import com.example.servicosaqui.viewmodels.PerfilViewModel
@@ -34,12 +36,29 @@ import com.example.servicosaqui.viewmodels.PerfilViewModel
 fun PerfilScreen(
     id: String,
     onVoltar: () -> Unit,
+    onPrecisaLogin: () -> Unit,
     viewModel: PerfilViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
 
+    val uriHandler = LocalUriHandler.current
+
     LaunchedEffect(id) {
         viewModel.carregar(id)
+    }
+
+    LaunchedEffect(estado.precisaLogin) {
+        if (estado.precisaLogin) {
+            viewModel.navegacaoFeita()
+            onPrecisaLogin()
+        }
+    }
+
+    LaunchedEffect(estado.linkWhatsapp) {
+        estado.linkWhatsapp?.let { link ->
+            viewModel.navegacaoFeita()
+            uriHandler.openUri(link)
+        }
     }
 
     Scaffold(
@@ -102,6 +121,22 @@ fun PerfilScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(text = anuncio.descricao, style = MaterialTheme.typography.bodyLarge)
+
+                Button(
+                    onClick = viewModel::contatar,
+                    enabled = !estado.buscandoContato,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (estado.buscandoContato) "Buscando contato..." else "Contatar pelo WhatsApp")
+                }
+                Text(
+                    text = "O número só aparece para quem está logado e abre direto no WhatsApp.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (estado.erroContato != null) {
+                    Text(text = estado.erroContato.orEmpty(), color = MaterialTheme.colorScheme.error)
+                }
             }
 
             if (estado.erro != null) {

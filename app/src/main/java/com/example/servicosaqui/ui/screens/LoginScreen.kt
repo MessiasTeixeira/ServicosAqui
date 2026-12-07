@@ -14,14 +14,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-
+import com.example.servicosaqui.viewmodels.LoginViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun LoginScreen(onCadastrarClick: () -> Unit) {
-
-    var email by remember { mutableStateOf("") }
-    var senha by remember { mutableStateOf("") }
+fun LoginScreen(
+    onCadastrarClick: () -> Unit,
+    onLoginFeito: () -> Unit,
+    viewModel: LoginViewModel = koinViewModel()
+) {
+    val estado by viewModel.uiState.collectAsState()
     var mostrarSenha by remember { mutableStateOf(false) }
+
+    LaunchedEffect(estado.logado) {
+        if (estado.logado) onLoginFeito()
+    }
 
     Column(
         modifier = Modifier
@@ -109,8 +116,8 @@ fun LoginScreen(onCadastrarClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
+                    value = estado.email,
+                    onValueChange = viewModel::alterarEmail,
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
                         Text("Digite seu e-mail")
@@ -138,8 +145,8 @@ fun LoginScreen(onCadastrarClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
-                    value = senha,
-                    onValueChange = { senha = it },
+                    value = estado.senha,
+                    onValueChange = viewModel::alterarSenha,
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
                         Text("Digite sua senha")
@@ -182,7 +189,7 @@ fun LoginScreen(onCadastrarClick: () -> Unit) {
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(
-                        onClick = {}
+                        onClick = viewModel::esqueciSenha
                     ) {
                         Text(
                             text = "Esqueceu a senha?",
@@ -192,9 +199,26 @@ fun LoginScreen(onCadastrarClick: () -> Unit) {
                     }
                 }
 
+                if (estado.erro != null) {
+                    Text(
+                        text = estado.erro.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                if (estado.aviso != null) {
+                    Text(
+                        text = estado.aviso.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
-                    onClick = {},
+                    onClick = viewModel::entrar,
+                    enabled = !estado.carregando,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp),
@@ -204,7 +228,7 @@ fun LoginScreen(onCadastrarClick: () -> Unit) {
                     )
                 ) {
                     Text(
-                        text = "Entrar",
+                        text = if (estado.carregando) "Entrando..." else "Entrar",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimary
                     )

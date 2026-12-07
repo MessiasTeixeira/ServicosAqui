@@ -16,21 +16,24 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-
+import com.example.servicosaqui.model.CampoConta
+import com.example.servicosaqui.model.TipoUsuario
+import com.example.servicosaqui.viewmodels.CadastroViewModel
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun CadastroScreen(onLoginClick: () -> Unit) {
-
-    var nome by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var telefone by remember { mutableStateOf("") }
-    var senha by remember { mutableStateOf("") }
-    var confirmarSenha by remember { mutableStateOf("") }
-
+fun CadastroScreen(
+    onLoginClick: () -> Unit,
+    onCadastroFeito: () -> Unit,
+    viewModel: CadastroViewModel = koinViewModel()
+) {
+    val estado by viewModel.uiState.collectAsState()
     var mostrarSenha by remember { mutableStateOf(false) }
     var mostrarConfirmacao by remember { mutableStateOf(false) }
 
-    var tipoUsuario by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(estado.cadastrado) {
+        if (estado.cadastrado) onCadastroFeito()
+    }
 
     Column(
         modifier = Modifier
@@ -113,34 +116,28 @@ fun CadastroScreen(onLoginClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(18.dp))
                 CampoCadastro(
                     titulo = "Nome completo",
-                    valor = nome,
-                    onValueChange = { nome = it },
-                    placeholder = "Digite seu nome"
+                    valor = estado.nome,
+                    onValueChange = viewModel::alterarNome,
+                    placeholder = "Digite seu nome",
+                    erro = if (CampoConta.NOME in estado.camposInvalidos) "Informe seu nome" else null
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
                 CampoCadastro(
                     titulo = "E-mail",
-                    valor = email,
-                    onValueChange = { email = it },
+                    valor = estado.email,
+                    onValueChange = viewModel::alterarEmail,
                     placeholder = "Digite seu e-mail",
-                    keyboardType = KeyboardType.Email
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-                CampoCadastro(
-                    titulo = "Telefone",
-                    valor = telefone,
-                    onValueChange = { telefone = it },
-                    placeholder = "(00) 00000-0000",
-                    keyboardType = KeyboardType.Phone
+                    keyboardType = KeyboardType.Email,
+                    erro = if (CampoConta.EMAIL in estado.camposInvalidos) "Informe um e-mail válido" else null
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
                 CampoSenha(
                     titulo = "Senha",
-                    valor = senha,
-                    onValueChange = { senha = it },
+                    valor = estado.senha,
+                    onValueChange = viewModel::alterarSenha,
+                    erro = if (CampoConta.SENHA in estado.camposInvalidos) "Use pelo menos 6 caracteres" else null,
                     mostrarSenha = mostrarSenha,
                     onMostrarSenha = {
                         mostrarSenha = !mostrarSenha
@@ -150,8 +147,9 @@ fun CadastroScreen(onLoginClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
                 CampoSenha(
                     titulo = "Confirmar senha",
-                    valor = confirmarSenha,
-                    onValueChange = { confirmarSenha = it },
+                    valor = estado.confirmacao,
+                    onValueChange = viewModel::alterarConfirmacao,
+                    erro = if (CampoConta.CONFIRMACAO in estado.camposInvalidos) "As senhas não são iguais" else null,
                     mostrarSenha = mostrarConfirmacao,
                     onMostrarSenha = {
                         mostrarConfirmacao = !mostrarConfirmacao
@@ -189,27 +187,46 @@ fun CadastroScreen(onLoginClick: () -> Unit) {
                         titulo = "Cliente",
                         descricao = "Quero contratar serviços",
                         identificador = "CLIENTE",
-                        selecionado = tipoUsuario == "CLIENTE",
+                        selecionado = estado.tipo == TipoUsuario.CLIENTE,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            tipoUsuario = "CLIENTE"
+                            viewModel.alterarTipo(TipoUsuario.CLIENTE)
                         }
                     )
                     CartaoPerfil(
                         titulo = "Prestador",
                         descricao = "Quero oferecer serviços",
                         identificador = "PRESTADOR",
-                        selecionado = tipoUsuario == "PRESTADOR",
+                        selecionado = estado.tipo == TipoUsuario.PRESTADOR,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            tipoUsuario = "PRESTADOR"
+                            viewModel.alterarTipo(TipoUsuario.PRESTADOR)
                         }
+                    )
+                }
+
+                if (CampoConta.TIPO in estado.camposInvalidos) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Escolha Cliente ou Prestador",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                if (estado.erro != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = estado.erro.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
 
                 Spacer(modifier = Modifier.height(26.dp))
                 Button(
-                    onClick = {},
+                    onClick = viewModel::cadastrar,
+                    enabled = !estado.carregando,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp),
@@ -219,7 +236,7 @@ fun CadastroScreen(onLoginClick: () -> Unit) {
                     )
                 ) {
                     Text(
-                        text = "Criar minha conta",
+                        text = if (estado.carregando) "Criando conta..." else "Criar minha conta",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimary
                     )
@@ -268,7 +285,8 @@ fun CampoCadastro(
     valor: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    erro: String? = null
 ) {
     Column {
         Text(
@@ -291,6 +309,8 @@ fun CampoCadastro(
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType
             ),
+            isError = erro != null,
+            supportingText = erro?.let { mensagem -> { Text(mensagem) } },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
@@ -307,7 +327,8 @@ fun CampoSenha(
     valor: String,
     onValueChange: (String) -> Unit,
     mostrarSenha: Boolean,
-    onMostrarSenha: () -> Unit
+    onMostrarSenha: () -> Unit,
+    erro: String? = null
 ) {
     Column {
         Text(
@@ -344,6 +365,8 @@ fun CampoSenha(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
             ),
+            isError = erro != null,
+            supportingText = erro?.let { mensagem -> { Text(mensagem) } },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline,
