@@ -15,9 +15,7 @@ data class PerfilUIState(
     val erro: String? = null
 )
 
-class PerfilViewModel : ViewModel() {
-    private val dao = AnuncioDao()
-
+class PerfilViewModel(private val dao: AnuncioDao) : ViewModel() {
     private val _uiState = MutableStateFlow(PerfilUIState())
     val uiState: StateFlow<PerfilUIState> = _uiState
 

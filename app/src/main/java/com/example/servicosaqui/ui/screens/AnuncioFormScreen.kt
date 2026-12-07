@@ -36,7 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.example.servicosaqui.model.CampoAnuncio
 import com.example.servicosaqui.model.Categoria
 import com.example.servicosaqui.viewmodels.AnuncioFormViewModel
@@ -46,7 +46,7 @@ import com.example.servicosaqui.viewmodels.AnuncioFormViewModel
 fun AnuncioFormScreen(
     id: String?,
     onVoltar: () -> Unit,
-    viewModel: AnuncioFormViewModel = viewModel()
+    viewModel: AnuncioFormViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
 
