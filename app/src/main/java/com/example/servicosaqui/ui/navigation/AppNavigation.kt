@@ -26,6 +26,7 @@ import androidx.navigation.navArgument
 import com.example.servicosaqui.ui.screens.AnuncioFormScreen
 import com.example.servicosaqui.ui.screens.AnunciosScreen
 import com.example.servicosaqui.ui.screens.CadastroScreen
+import com.example.servicosaqui.ui.screens.ContaScreen
 import com.example.servicosaqui.ui.screens.FavoritosScreen
 import com.example.servicosaqui.ui.screens.LoginScreen
 import com.example.servicosaqui.ui.screens.InicioScreen
@@ -41,8 +42,8 @@ private data class Aba(
 private val abas = listOf(
     Aba("inicio", listOf("inicio", "perfil/{id}"), "Início", Icons.Filled.Home),
     Aba("favoritos", listOf("favoritos", "favorito/{id}"), "Favoritos", Icons.Filled.Favorite),
-    Aba("anuncios", listOf("anuncios", "formulario?id={id}"), "Anúncios", Icons.AutoMirrored.Filled.List),
-    Aba("login", listOf("login", "cadastro"), "Conta", Icons.Filled.Person)
+    Aba("anuncios", listOf("anuncios", "formulario"), "Meu anúncio", Icons.AutoMirrored.Filled.List),
+    Aba("conta", listOf("conta", "meuPerfil/{id}", "login", "cadastro"), "Conta", Icons.Filled.Person)
 )
 
 @Composable
@@ -94,6 +95,9 @@ fun AppNavigation() {
                     id = entrada.arguments?.getString("id").orEmpty(),
                     onVoltar = {
                         navController.popBackStack()
+                    },
+                    onPrecisaLogin = {
+                        navController.navigate("login")
                     }
                 )
             }
@@ -114,35 +118,57 @@ fun AppNavigation() {
                     id = entrada.arguments?.getString("id").orEmpty(),
                     onVoltar = {
                         navController.popBackStack()
+                    },
+                    onPrecisaLogin = {
+                        navController.navigate("login")
                     }
                 )
             }
 
             composable("anuncios") {
                 AnunciosScreen(
-                    onNovoClick = {
-                        navController.navigate("formulario")
+                    onEntrarClick = {
+                        navController.navigate("login")
                     },
-                    onAnuncioClick = { id ->
-                        navController.navigate("formulario?id=$id")
+                    onEditarClick = {
+                        navController.navigate("formulario")
+                    }
+                )
+            }
+
+            composable("formulario") {
+                AnuncioFormScreen(
+                    onVoltar = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable("conta") {
+                ContaScreen(
+                    onEntrarClick = {
+                        navController.navigate("login")
+                    },
+                    onCadastrarClick = {
+                        navController.navigate("cadastro")
+                    },
+                    onVerPerfilPublico = { uid ->
+                        navController.navigate("meuPerfil/$uid")
                     }
                 )
             }
 
             composable(
-                route = "formulario?id={id}",
-                arguments = listOf(
-                    navArgument("id") {
-                        type = NavType.StringType
-                        nullable = true
-                        defaultValue = null
-                    }
-                )
+                route = "meuPerfil/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType })
             ) { entrada ->
-                AnuncioFormScreen(
-                    id = entrada.arguments?.getString("id"),
+                PerfilScreen(
+                    id = entrada.arguments?.getString("id").orEmpty(),
                     onVoltar = {
                         navController.popBackStack()
+                    },
+                    onPrecisaLogin = {
+                        navController.navigate("login")
                     }
                 )
             }
@@ -151,6 +177,9 @@ fun AppNavigation() {
                 LoginScreen(
                     onCadastrarClick = {
                         navController.navigate("cadastro")
+                    },
+                    onLoginFeito = {
+                        navController.popBackStack()
                     }
                 )
             }
@@ -159,6 +188,11 @@ fun AppNavigation() {
                 CadastroScreen(
                     onLoginClick = {
                         navController.popBackStack()
+                    },
+                    onCadastroFeito = {
+                        if (!navController.popBackStack("login", inclusive = true)) {
+                            navController.popBackStack()
+                        }
                     }
                 )
             }

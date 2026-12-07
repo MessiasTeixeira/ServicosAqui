@@ -13,7 +13,7 @@ Atualize este arquivo sempre que mover ou criar um arquivo de requisito.
 | Interface com Compose e Material, adaptada a qualquer tela | `ui/theme/Theme.kt` (`ServicosAquiTheme`), `ui/theme/Color.kt`; componentes Material em `ui/screens/InicioScreen.kt` (`FilterChip`, `Card`), `ui/screens/AnunciosScreen.kt` (`FloatingActionButton`, `Switch`, `AlertDialog`) e `ui/navigation/AppNavigation.kt` (`Scaffold`, `NavigationBar`); formulários com `verticalScroll` em `ui/screens/AnuncioFormScreen.kt` | Abra o app, mostre as cores e a barra inferior, aumente a fonte do sistema e veja as telas rolarem. |
 | Busca com filtro | `model/FiltroCatalogo.kt` (`filtrarAnuncios`); `viewmodels/CatalogoViewModel.kt` (`alterarTermo`, `alternarCategoria`); tela em `ui/screens/InicioScreen.kt` (`InicioScreen`); testes em `FiltroCatalogoTest.kt` | No Início, toque numa Categoria e digite "eletrica": a lista muda enquanto você digita. |
 | Navegação entre telas | `ui/navigation/AppNavigation.kt` (`AppNavigation`, com `NavHost` e rotas `inicio`, `perfil/{id}`, `anuncios`, `formulario?id={id}`, `login`, `cadastro`) | Toque num card para abrir o Perfil, volte, e troque de aba na barra inferior. |
-| CRUD no Cloud Firestore | `model/AnuncioDao.kt` (`criar`, `listarTodos`, `listarAtivos`, `buscarPorId`, `atualizar`, `excluir`); `viewmodels/AnunciosViewModel.kt` (`carregar`, `alternarAtivo`, `excluir`); `viewmodels/AnuncioFormViewModel.kt` (`salvar`); telas `ui/screens/AnunciosScreen.kt` e `ui/screens/AnuncioFormScreen.kt`; regras em `firestore.rules` | Na aba Anúncios, crie, edite, desative e exclua um anúncio; feche e abra o app e veja que os dados continuam. |
+| CRUD no Cloud Firestore | `model/AnuncioDao.kt` (`listarAtivos`, `buscarPorId`, `salvar`, `excluir`); `viewmodels/AnunciosViewModel.kt` (`carregar`, `alternarAtivo`, `excluir`); `viewmodels/AnuncioFormViewModel.kt` (`salvar`); telas `ui/screens/AnunciosScreen.kt` e `ui/screens/AnuncioFormScreen.kt`; regras em `firestore.rules` | Logado como Prestador, na aba Meu anúncio, crie, edite, desative e exclua o anúncio; feche e abra o app e veja que os dados continuam. |
 | API REST com Retrofit | `clientservice/EnderecoAPI.kt` (`getEnderecoByCEP`); `clientservice/CepRepository.kt` (`getEnderecoByCEP`, devolve `Result`); `viewmodels/AnuncioFormViewModel.kt` (`buscarCep`); `model/AreaAtendida.kt` (`montarAreaAtendida`); testes em `AreaAtendidaTest.kt` | No formulário, digite um CEP, toque em Buscar e veja a Área atendida preenchida. |
 
 ## 2. Requisitos da Fase 2 (parte 2)
@@ -36,7 +36,7 @@ Os códigos são os do deck da Fase I (slides 8 a 13).
 | RF03 | Cada card mostra nome, Categoria e Área atendida | `ui/screens/InicioScreen.kt` (`CartaoCatalogo`) |
 | RF04 | Perfil público com a descrição completa e a Área atendida | `ui/screens/PerfilScreen.kt`, `viewmodels/PerfilViewModel.kt` |
 | RF08 | Criar e editar um Anúncio no mesmo formulário, com validação | `ui/screens/AnuncioFormScreen.kt`, `viewmodels/AnuncioFormViewModel.kt` (`carregar`, `salvar`) |
-| RF09 | Ativar ou desativar um Anúncio e ver o catálogo mudar | `viewmodels/AnunciosViewModel.kt` (`alternarAtivo`), `model/AnuncioDao.kt` (`atualizar`) |
+| RF09 | Ativar ou desativar um Anúncio e ver o catálogo mudar | `viewmodels/AnunciosViewModel.kt` (`alternarAtivo`), `model/AnuncioDao.kt` (`salvar`) |
 | RN01 | Nome, Categoria, descrição e Área atendida são obrigatórios (o WhatsApp entra na Fase 2) | `model/ValidacaoAnuncio.kt` (`validarAnuncio`) |
 | RN02 | O catálogo mostra só Anúncios ativos | `model/AnuncioDao.kt` (`listarAtivos`), `viewmodels/CatalogoViewModel.kt` |
 | RN05 | Sem preços, notas ou certificações | `model/Anuncio.kt` (o Anúncio não tem esses campos) |
@@ -46,11 +46,20 @@ Os códigos são os do deck da Fase I (slides 8 a 13).
 | RNF04 | Dados salvos na nuvem e só HTTPS | `model/AnuncioDao.kt` (Firestore), `clientservice/CepRepository.kt` (`https://viacep.com.br`) |
 | RNF07 | Falhas viram mensagem na tela, sem fechar o app | Blocos `try/catch` em `viewmodels/` e `CepRepository.getEnderecoByCEP` |
 
-## 4. Ainda não feito
+## 4. Login, conta e contato (Fase 2)
 
-- Login e cadastro reais (Firebase Auth), sessão e aba Conta funcional (RF05, RF07).
-- Dono do Anúncio (um por Prestador) e regras do Firestore por dono (RF07).
-- Campo WhatsApp, botão Contatar, volta ao perfil depois do login e Contato protegido na origem (RF06, RN03, RN04, RNF05, ADR 0001).
-- Aviso de exibição do contato (RNF06) e "Esqueceu a senha?".
+| Código | O que o app faz | Arquivo(s) | Como mostrar |
+|---|---|---|---|
+| RF05 | Cadastro (nome, e-mail, senha, Cliente ou Prestador) e login com Firebase Auth; "Esqueceu a senha?" envia e-mail de redefinição | `model/AuthRepository.kt`, `model/ValidacaoConta.kt` (`validarCadastro`), `viewmodels/LoginViewModel.kt`, `viewmodels/CadastroViewModel.kt`, `ui/screens/LoginScreen.kt`, `ui/screens/CadastroScreen.kt`; testes em `ValidacaoContaTest.kt` | Aba Conta → Criar conta; depois Sair e Entrar de novo. |
+| RF05 | Aba Conta como perfil do usuário: avatar com iniciais, nome, e-mail, tipo, editar nome, "Ver meu perfil público" (Prestador) e Sair | `viewmodels/ContaViewModel.kt` (`salvarNome`), `ui/screens/ContaScreen.kt`, `ui/screens/Avatar.kt`, `model/Iniciais.kt`; testes em `IniciaisTest.kt` | Aba Conta logado; toque em Editar nome. |
+| RF06, RN03, RN04 | "Contatar pelo WhatsApp" no Perfil: sem login vai para o login e volta ao mesmo perfil; logado abre o WhatsApp | `viewmodels/PerfilViewModel.kt` (`contatar`), `ui/screens/PerfilScreen.kt`, `model/ValidacaoConta.kt` (`linkWhatsapp`) | Deslogado, toque em Contatar; entre; toque de novo. |
+| RF07 | Só Prestador logado anuncia; um Anúncio por Prestador (o id do Anúncio é o uid) e só o dono edita | `viewmodels/AnunciosViewModel.kt`, `viewmodels/AnuncioFormViewModel.kt`, `ui/screens/AnunciosScreen.kt` (aba "Meu anúncio") | Entre como Prestador, crie, desative e exclua o seu anúncio. |
+| RN01 | WhatsApp obrigatório no Anúncio, com DDD | `model/ValidacaoConta.kt` (`whatsappValido`), `viewmodels/AnuncioFormViewModel.kt` (`salvar`) | Tente salvar sem WhatsApp. |
+| RNF05 | Contato protegido na origem: o número fica em `anuncios/{uid}/privado/contato`, que só usuário logado lê (ADR 0001) | `firestore.rules`, `model/AnuncioDao.kt` (`buscarWhatsapp`, `salvarWhatsapp`) | Mostre as regras no console do Firebase. |
+
+As regras em `firestore.rules` e o login por e-mail e senha são publicados no projeto `servicosaqui-d6562` com o Firebase CLI: `firebase deploy --only auth,firestore` (configuração em `firebase.json` e `.firebaserc`).
+
+## 5. Ainda não feito
+
 - Pedidos, agenda, pagamento, comissão (RN06); preços, avaliações e certificações (RN05); categorias editáveis.
 - Testes instrumentados e testes automatizados das regras do Firestore.

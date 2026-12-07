@@ -6,9 +6,11 @@ import com.example.servicosaqui.clientservice.CepNaoEncontradoException
 import com.example.servicosaqui.clientservice.CepRepository
 import com.example.servicosaqui.model.Anuncio
 import com.example.servicosaqui.model.AnuncioDao
+import com.example.servicosaqui.model.AuthRepository
 import com.example.servicosaqui.model.CampoAnuncio
 import com.example.servicosaqui.model.montarAreaAtendida
 import com.example.servicosaqui.model.validarAnuncio
+import com.example.servicosaqui.model.whatsappValido
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +24,9 @@ data class AnuncioFormUIState(
     val descricao: String = "",
     val areaAtendida: String = "",
     val ativo: Boolean = true,
+    val whatsapp: String = "",
+    val whatsappInvalido: Boolean = false,
+    val novo: Boolean = true,
     val camposInvalidos: Set<CampoAnuncio> = emptySet(),
     val carregando: Boolean = false,
     val salvando: Boolean = false,
@@ -34,27 +39,35 @@ data class AnuncioFormUIState(
 
 class AnuncioFormViewModel(
     private val dao: AnuncioDao,
-    private val cepRepository: CepRepository
+    private val cepRepository: CepRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AnuncioFormUIState())
     val uiState: StateFlow<AnuncioFormUIState> = _uiState
 
-    fun carregar(id: String) {
+    fun carregar() {
+        val uid = authRepository.uidAtual()
+        if (uid == null) {
+            _uiState.update { it.copy(erro = "Entre na sua conta de Prestador para anunciar.") }
+            return
+        }
         viewModelScope.launch {
-            _uiState.update { it.copy(carregando = true, erro = null) }
+            _uiState.update { it.copy(id = uid, carregando = true, erro = null) }
             try {
-                val anuncio = dao.buscarPorId(id)
+                val anuncio = dao.buscarPorId(uid)
                 if (anuncio == null) {
-                    _uiState.update { it.copy(carregando = false, erro = "Anúncio não encontrado.") }
+                    _uiState.update { it.copy(carregando = false) }
                 } else {
+                    val whatsapp = dao.buscarWhatsapp(uid).orEmpty()
                     _uiState.update {
                         it.copy(
-                            id = anuncio.id,
                             nome = anuncio.nome,
                             categoria = anuncio.categoria,
                             descricao = anuncio.descricao,
                             areaAtendida = anuncio.areaAtendida,
                             ativo = anuncio.ativo,
+                            whatsapp = whatsapp,
+                            novo = false,
                             carregando = false
                         )
                     }
@@ -81,6 +94,10 @@ class AnuncioFormViewModel(
 
     fun alterarAreaAtendida(areaAtendida: String) {
         _uiState.update { it.copy(areaAtendida = areaAtendida, camposInvalidos = it.camposInvalidos - CampoAnuncio.AREA_ATENDIDA) }
+    }
+
+    fun alterarWhatsapp(whatsapp: String) {
+        _uiState.update { it.copy(whatsapp = whatsapp.filter { c -> c.isDigit() }.take(11), whatsappInvalido = false) }
     }
 
     fun alterarCep(cep: String) {
@@ -133,14 +150,20 @@ class AnuncioFormViewModel(
             ativo = estado.ativo
         )
         val invalidos = validarAnuncio(anuncio)
-        if (invalidos.isNotEmpty()) {
-            _uiState.update { it.copy(camposInvalidos = invalidos) }
+        val whatsappInvalido = !whatsappValido(estado.whatsapp)
+        if (invalidos.isNotEmpty() || whatsappInvalido) {
+            _uiState.update { it.copy(camposInvalidos = invalidos, whatsappInvalido = whatsappInvalido) }
+            return
+        }
+        if (anuncio.id.isEmpty()) {
+            _uiState.update { it.copy(erro = "Entre na sua conta de Prestador para anunciar.") }
             return
         }
         viewModelScope.launch {
             _uiState.update { it.copy(salvando = true, erro = null) }
             try {
-                if (anuncio.id.isEmpty()) dao.criar(anuncio) else dao.atualizar(anuncio)
+                dao.salvar(anuncio)
+                dao.salvarWhatsapp(anuncio.id, estado.whatsapp)
                 _uiState.update { it.copy(salvando = false, salvo = true) }
             } catch (e: Exception) {
                 _uiState.update {

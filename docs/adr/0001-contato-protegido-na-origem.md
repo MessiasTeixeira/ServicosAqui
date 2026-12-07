@@ -1,12 +1,12 @@
 ---
-status: proposed (Fase 2)
+status: accepted (Fase 2, 2026-12-07)
 ---
 
 # Contato do Anúncio fica num documento separado, protegido pelas regras do Firestore
 
 A RNF05 pede que o WhatsApp seja protegido na origem dos dados, não só escondido na tela. Na Fase 2, quando houver login, o Contato não fica no documento público do Anúncio: fica num subdocumento privado do Anúncio (`anuncios/{uid}/privado/contato`), e as regras do Firestore só liberam esse subdocumento para usuários logados. O documento público é legível por qualquer pessoa apenas quando o Anúncio está ativo, e só o dono (o Prestador cujo uid é o id do Anúncio) escreve nos dois.
 
-Na Fase 1 não há login nem campo WhatsApp, e as regras liberam a coleção `anuncios` para qualquer pessoa, só validando os campos. Isso é temporário: a Fase 2 troca essas regras pelas descritas aqui.
+Implementado na Fase 2: o id do Anúncio é o uid do Prestador, o WhatsApp fica em `anuncios/{uid}/privado/contato` e `firestore.rules` aplica estas regras. Só usuários do tipo Prestador criam Anúncios. Os Anúncios de exemplo da Fase 1 não têm dono, então ninguém consegue mais editá-los ou excluí-los.
 
 ## Considered Options
 
