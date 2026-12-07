@@ -28,3 +28,10 @@ jobs:
 
       - name: Testes e build
         run: ./gradlew testDebugUnitTest assembleDebug --console=plain
+
+      - name: Guarda o APK de debug
+        uses: actions/upload-artifact@v7
+        with:
+          name: ServicosAqui-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

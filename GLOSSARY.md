@@ -49,3 +49,7 @@ _Evite_: telefone, link
 **Contatar**:
 A ação de abrir a conversa no WhatsApp a partir do Perfil público. Exige login; depois do login a pessoa volta ao mesmo perfil.
 _Evite_: contratar, solicitar
+
+**Favorito**:
+Anúncio que a pessoa salvou no próprio aparelho (Room) para achar depois. Não precisa de login e não sai do celular.
+_Evite_: salvo, curtida

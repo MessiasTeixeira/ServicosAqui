@@ -3,6 +3,7 @@ package com.example.servicosaqui.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import androidx.navigation.navArgument
 import com.example.servicosaqui.ui.screens.AnuncioFormScreen
 import com.example.servicosaqui.ui.screens.AnunciosScreen
 import com.example.servicosaqui.ui.screens.CadastroScreen
+import com.example.servicosaqui.ui.screens.FavoritosScreen
 import com.example.servicosaqui.ui.screens.LoginScreen
 import com.example.servicosaqui.ui.screens.InicioScreen
 import com.example.servicosaqui.ui.screens.PerfilScreen
@@ -38,6 +40,7 @@ private data class Aba(
 
 private val abas = listOf(
     Aba("inicio", listOf("inicio", "perfil/{id}"), "Início", Icons.Filled.Home),
+    Aba("favoritos", listOf("favoritos", "favorito/{id}"), "Favoritos", Icons.Filled.Favorite),
     Aba("anuncios", listOf("anuncios", "formulario?id={id}"), "Anúncios", Icons.AutoMirrored.Filled.List),
     Aba("login", listOf("login", "cadastro"), "Conta", Icons.Filled.Person)
 )
@@ -85,6 +88,26 @@ fun AppNavigation() {
 
             composable(
                 route = "perfil/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType })
+            ) { entrada ->
+                PerfilScreen(
+                    id = entrada.arguments?.getString("id").orEmpty(),
+                    onVoltar = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable("favoritos") {
+                FavoritosScreen(
+                    onFavoritoClick = { id ->
+                        navController.navigate("favorito/$id")
+                    }
+                )
+            }
+
+            composable(
+                route = "favorito/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.StringType })
             ) { entrada ->
                 PerfilScreen(
