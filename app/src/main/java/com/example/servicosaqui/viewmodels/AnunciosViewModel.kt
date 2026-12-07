@@ -15,9 +15,7 @@ data class AnunciosUIState(
     val erro: String? = null
 )
 
-class AnunciosViewModel : ViewModel() {
-    private val dao = AnuncioDao()
-
+class AnunciosViewModel(private val dao: AnuncioDao) : ViewModel() {
     private val _uiState = MutableStateFlow(AnunciosUIState())
     val uiState: StateFlow<AnunciosUIState> = _uiState
 

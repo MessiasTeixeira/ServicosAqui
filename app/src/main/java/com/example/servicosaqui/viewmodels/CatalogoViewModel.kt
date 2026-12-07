@@ -17,9 +17,7 @@ data class CatalogoUIState(
     val erro: String? = null
 )
 
-class CatalogoViewModel : ViewModel() {
-    private val dao = AnuncioDao()
-
+class CatalogoViewModel(private val dao: AnuncioDao) : ViewModel() {
     private val _uiState = MutableStateFlow(CatalogoUIState())
     val uiState: StateFlow<CatalogoUIState> = _uiState
 

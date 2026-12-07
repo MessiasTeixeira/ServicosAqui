@@ -2,7 +2,7 @@
 
 Guia para a apresentação. Para cada requisito: onde está o código e como mostrar no app.
 
-Os caminhos abaixo começam em `app/src/main/java/com/example/servicosaqui/`. Os testes ficam em `app/src/test/java/com/example/servicosaqui/model/`.
+Os caminhos abaixo começam em `app/src/main/java/com/example/servicosaqui/`. Os testes ficam em `app/src/test/java/com/example/servicosaqui/model/` e `.../data/`.
 
 Atualize este arquivo sempre que mover ou criar um arquivo de requisito.
 
@@ -16,7 +16,16 @@ Atualize este arquivo sempre que mover ou criar um arquivo de requisito.
 | CRUD no Cloud Firestore | `model/AnuncioDao.kt` (`criar`, `listarTodos`, `listarAtivos`, `buscarPorId`, `atualizar`, `excluir`); `viewmodels/AnunciosViewModel.kt` (`carregar`, `alternarAtivo`, `excluir`); `viewmodels/AnuncioFormViewModel.kt` (`salvar`); telas `ui/screens/AnunciosScreen.kt` e `ui/screens/AnuncioFormScreen.kt`; regras em `firestore.rules` | Na aba Anúncios, crie, edite, desative e exclua um anúncio; feche e abra o app e veja que os dados continuam. |
 | API REST com Retrofit | `clientservice/EnderecoAPI.kt` (`getEnderecoByCEP`); `clientservice/CepRepository.kt` (`getEnderecoByCEP`, devolve `Result`); `viewmodels/AnuncioFormViewModel.kt` (`buscarCep`); `model/AreaAtendida.kt` (`montarAreaAtendida`); testes em `AreaAtendidaTest.kt` | No formulário, digite um CEP, toque em Buscar e veja a Área atendida preenchida. |
 
-## 2. Requisitos do deck cobertos na Fase 1
+## 2. Requisitos da Fase 2 (parte 2)
+
+| Requisito | Arquivo e função/classe | Como explicar |
+|---|---|---|
+| Arquitetura MVVM | Model: `model/` (Firestore) e `data/` (Room). ViewModel: `viewmodels/` (um por tela). View: `ui/screens/` | A tela só desenha o estado e chama funções do ViewModel; o ViewModel fala com o DAO ou o repositório; nenhuma tela acessa banco ou API. |
+| Padrão UI State | Uma `data class ...UIState` em cada ViewModel (`CatalogoUIState`, `PerfilUIState`, `AnunciosUIState`, `AnuncioFormUIState`, `FavoritosUIState`), num `MutableStateFlow` alterado com `copy`; as telas leem com `collectAsState()` | Mostre `PerfilViewModel.kt`: `carregando`, `erro`, `anuncio` e `favorito` num só objeto. |
+| Injeção de dependência com Koin | `koin/AppModule.kt` (`databaseModule`, `appModule`); `koin/ServicosAquiApplication.kt` (`startKoin`, registrado no `AndroidManifest.xml`); ViewModels recebem as dependências no construtor; telas usam `koinViewModel()` | O `PerfilViewModel` recebe `AnuncioDao` e `FavoritoRepository` prontos; ninguém cria `AnuncioDao()` dentro do ViewModel. |
+| Persistência com Room | `data/FavoritoEntity.kt` (`@Entity`), `data/FavoritoDao.kt` (`@Dao`: `listarTodos`, `buscarPorId`, `inserir`, `excluir`), `data/AppDatabase.kt` (`@Database`), `data/FavoritoRepository.kt`; teste em `app/src/test/.../data/FavoritoTest.kt` | Abra um Perfil, toque no coração, vá à aba Favoritos, feche e reabra o app (continua lá), desligue a internet (a lista abre), e remova pelo coração do card. |
+
+## 3. Requisitos do deck cobertos na Fase 1
 
 Os códigos são os do deck da Fase I (slides 8 a 13).
 
@@ -37,7 +46,7 @@ Os códigos são os do deck da Fase I (slides 8 a 13).
 | RNF04 | Dados salvos na nuvem e só HTTPS | `model/AnuncioDao.kt` (Firestore), `clientservice/CepRepository.kt` (`https://viacep.com.br`) |
 | RNF07 | Falhas viram mensagem na tela, sem fechar o app | Blocos `try/catch` em `viewmodels/` e `CepRepository.getEnderecoByCEP` |
 
-## 3. Fica para a Fase 2
+## 4. Ainda não feito
 
 - Login e cadastro reais (Firebase Auth), sessão e aba Conta funcional (RF05, RF07).
 - Dono do Anúncio (um por Prestador) e regras do Firestore por dono (RF07).

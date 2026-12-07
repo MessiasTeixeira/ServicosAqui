@@ -26,7 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.example.servicosaqui.model.Anuncio
 import com.example.servicosaqui.model.Categoria
 import com.example.servicosaqui.model.filtrarAnuncios
@@ -35,7 +35,7 @@ import com.example.servicosaqui.viewmodels.CatalogoViewModel
 @Composable
 fun InicioScreen(
     onAnuncioClick: (String) -> Unit,
-    viewModel: CatalogoViewModel = viewModel()
+    viewModel: CatalogoViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
 
