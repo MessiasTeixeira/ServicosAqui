@@ -36,7 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.example.servicosaqui.model.Anuncio
 import com.example.servicosaqui.viewmodels.AnunciosViewModel
 
@@ -44,7 +44,7 @@ import com.example.servicosaqui.viewmodels.AnunciosViewModel
 fun AnunciosScreen(
     onNovoClick: () -> Unit,
     onAnuncioClick: (String) -> Unit,
-    viewModel: AnunciosViewModel = viewModel()
+    viewModel: AnunciosViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
     var anuncioParaExcluir by remember { mutableStateOf<Anuncio?>(null) }

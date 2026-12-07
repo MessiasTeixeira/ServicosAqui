@@ -32,10 +32,10 @@ data class AnuncioFormUIState(
     val erroCep: String? = null
 )
 
-class AnuncioFormViewModel : ViewModel() {
-    private val dao = AnuncioDao()
-    private val cepRepository = CepRepository()
-
+class AnuncioFormViewModel(
+    private val dao: AnuncioDao,
+    private val cepRepository: CepRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(AnuncioFormUIState())
     val uiState: StateFlow<AnuncioFormUIState> = _uiState
 

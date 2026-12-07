@@ -24,7 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.example.servicosaqui.viewmodels.PerfilViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +32,7 @@ import com.example.servicosaqui.viewmodels.PerfilViewModel
 fun PerfilScreen(
     id: String,
     onVoltar: () -> Unit,
-    viewModel: PerfilViewModel = viewModel()
+    viewModel: PerfilViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
 
