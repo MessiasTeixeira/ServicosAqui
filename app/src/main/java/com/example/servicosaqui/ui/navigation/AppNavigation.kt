@@ -43,7 +43,7 @@ private val abas = listOf(
     Aba("inicio", listOf("inicio", "perfil/{id}"), "Início", Icons.Filled.Home),
     Aba("favoritos", listOf("favoritos", "favorito/{id}"), "Favoritos", Icons.Filled.Favorite),
     Aba("anuncios", listOf("anuncios", "formulario"), "Meu anúncio", Icons.AutoMirrored.Filled.List),
-    Aba("conta", listOf("conta", "login", "cadastro"), "Conta", Icons.Filled.Person)
+    Aba("conta", listOf("conta", "meuPerfil/{id}", "login", "cadastro"), "Conta", Icons.Filled.Person)
 )
 
 @Composable
@@ -151,6 +151,24 @@ fun AppNavigation() {
                     },
                     onCadastrarClick = {
                         navController.navigate("cadastro")
+                    },
+                    onVerPerfilPublico = { uid ->
+                        navController.navigate("meuPerfil/$uid")
+                    }
+                )
+            }
+
+            composable(
+                route = "meuPerfil/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType })
+            ) { entrada ->
+                PerfilScreen(
+                    id = entrada.arguments?.getString("id").orEmpty(),
+                    onVoltar = {
+                        navController.popBackStack()
+                    },
+                    onPrecisaLogin = {
+                        navController.navigate("login")
                     }
                 )
             }

@@ -5,6 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -28,9 +41,12 @@ import org.koin.androidx.compose.koinViewModel
 fun ContaScreen(
     onEntrarClick: () -> Unit,
     onCadastrarClick: () -> Unit,
+    onVerPerfilPublico: (String) -> Unit,
     viewModel: ContaViewModel = koinViewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
+    var editandoNome by remember { mutableStateOf(false) }
+    var novoNome by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.carregar()
@@ -69,16 +85,21 @@ fun ContaScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Avatar(nome = estado.usuario?.nome.orEmpty())
                     Text(
                         text = estado.usuario?.nome.orEmpty(),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -86,15 +107,37 @@ fun ContaScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Text(
-                        text = when (estado.usuario?.tipo) {
-                            TipoUsuario.PRESTADOR -> "Prestador"
-                            TipoUsuario.CLIENTE -> "Cliente"
-                            else -> ""
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = when (estado.usuario?.tipo) {
+                                TipoUsuario.PRESTADOR -> "Prestador"
+                                TipoUsuario.CLIENTE -> "Cliente"
+                                else -> ""
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            novoNome = estado.usuario?.nome.orEmpty()
+                            editandoNome = true
                         },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                        enabled = estado.usuario != null
+                    ) {
+                        Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text("Editar nome", modifier = Modifier.padding(start = 6.dp))
+                    }
+                }
+            }
+
+            if (estado.temAnuncio) {
+                Button(onClick = { onVerPerfilPublico(estado.uid) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Ver meu perfil público")
                 }
             }
 
@@ -106,5 +149,35 @@ fun ContaScreen(
                 Text("Sair")
             }
         }
+    }
+
+    if (editandoNome) {
+        AlertDialog(
+            onDismissRequest = { editandoNome = false },
+            title = { Text("Editar nome") },
+            text = {
+                OutlinedTextField(
+                    value = novoNome,
+                    onValueChange = { novoNome = it },
+                    label = { Text("Nome") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.salvarNome(novoNome)
+                        editandoNome = false
+                    }
+                ) {
+                    Text("Salvar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editandoNome = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }

@@ -51,13 +51,13 @@ Os códigos são os do deck da Fase I (slides 8 a 13).
 | Código | O que o app faz | Arquivo(s) | Como mostrar |
 |---|---|---|---|
 | RF05 | Cadastro (nome, e-mail, senha, Cliente ou Prestador) e login com Firebase Auth; "Esqueceu a senha?" envia e-mail de redefinição | `model/AuthRepository.kt`, `model/ValidacaoConta.kt` (`validarCadastro`), `viewmodels/LoginViewModel.kt`, `viewmodels/CadastroViewModel.kt`, `ui/screens/LoginScreen.kt`, `ui/screens/CadastroScreen.kt`; testes em `ValidacaoContaTest.kt` | Aba Conta → Criar conta; depois Sair e Entrar de novo. |
-| RF05 | Aba Conta com nome, e-mail, tipo e Sair | `viewmodels/ContaViewModel.kt`, `ui/screens/ContaScreen.kt` | Aba Conta logado. |
+| RF05 | Aba Conta como perfil do usuário: avatar com iniciais, nome, e-mail, tipo, editar nome, "Ver meu perfil público" (Prestador) e Sair | `viewmodels/ContaViewModel.kt` (`salvarNome`), `ui/screens/ContaScreen.kt`, `ui/screens/Avatar.kt`, `model/Iniciais.kt`; testes em `IniciaisTest.kt` | Aba Conta logado; toque em Editar nome. |
 | RF06, RN03, RN04 | "Contatar pelo WhatsApp" no Perfil: sem login vai para o login e volta ao mesmo perfil; logado abre o WhatsApp | `viewmodels/PerfilViewModel.kt` (`contatar`), `ui/screens/PerfilScreen.kt`, `model/ValidacaoConta.kt` (`linkWhatsapp`) | Deslogado, toque em Contatar; entre; toque de novo. |
 | RF07 | Só Prestador logado anuncia; um Anúncio por Prestador (o id do Anúncio é o uid) e só o dono edita | `viewmodels/AnunciosViewModel.kt`, `viewmodels/AnuncioFormViewModel.kt`, `ui/screens/AnunciosScreen.kt` (aba "Meu anúncio") | Entre como Prestador, crie, desative e exclua o seu anúncio. |
 | RN01 | WhatsApp obrigatório no Anúncio, com DDD | `model/ValidacaoConta.kt` (`whatsappValido`), `viewmodels/AnuncioFormViewModel.kt` (`salvar`) | Tente salvar sem WhatsApp. |
 | RNF05 | Contato protegido na origem: o número fica em `anuncios/{uid}/privado/contato`, que só usuário logado lê (ADR 0001) | `firestore.rules`, `model/AnuncioDao.kt` (`buscarWhatsapp`, `salvarWhatsapp`) | Mostre as regras no console do Firebase. |
 
-As regras em `firestore.rules` só valem depois de publicadas no console do Firebase (Firestore → Regras), e o login por e-mail precisa estar ativado (Authentication → Método de login → E-mail/senha).
+As regras em `firestore.rules` e o login por e-mail e senha são publicados no projeto `servicosaqui-d6562` com o Firebase CLI: `firebase deploy --only auth,firestore` (configuração em `firebase.json` e `.firebaserc`).
 
 ## 5. Ainda não feito
 

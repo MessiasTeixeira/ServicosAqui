@@ -32,6 +32,10 @@ class AuthRepository {
         usuarios.document(uid).set(mapOf("nome" to nome, "tipo" to tipo)).await()
     }
 
+    suspend fun atualizarNome(usuario: Usuario, nome: String) {
+        usuarios.document(usuario.id).set(mapOf("nome" to nome, "tipo" to usuario.tipo)).await()
+    }
+
     suspend fun redefinirSenha(email: String) {
         auth.sendPasswordResetEmail(email).await()
     }
